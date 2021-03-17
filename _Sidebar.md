@@ -5,4 +5,4 @@
 
 #### [Our Implementation](https://github.com/wwwCielwww/MADDPG/wiki)
 
-* [Adapt to Other Environments](https://github.com/wwwCielwww/MADDPG/wiki/Home/_edit#1-prerequisite)
+* [Adapt to Other Environments](https://github.com/wwwCielwww/MADDPG/wiki#1-prerequisite)
