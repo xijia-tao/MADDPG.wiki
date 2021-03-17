@@ -178,12 +178,36 @@ on the `unittest` module.
    lambda actions: torch.round(actions * 1.5 + 1).flatten().tolist()
    ```
 
-#### 2. Observation space aggregation
+#### 2. Observation space aggregation
+
+This is implemented inside `env_wrapper.py`.
+
+N agents can have a list of N `gym.Box` or form a single gym.Box where the 1st dimension represents the agent indices. 
+
+For the second scenario, the input `Box` will be treated as the aggregated observation space while for the first, the Boxes will be merged together to form a Box like that in the second case. 
 
 #### 3. Action space aggregation
 
+Three cases are allowed. 
+1. a list of N gym.Discrete
+2. a list of N gym.Box
+3. a single gym.Box whose 1st dimension is the indices of the N agents
+
+The 3rd case is what we will transfer the first two into. As for the 1st, since the TD3 only allows for continuous action space, it will be transferred to a Box of shape (N,) and the lower and upper bounds being -1 and 1 respectively. It is the caller's responsibility to think of a mapper from (-1, 1) to the discrete actions. 
+
+In the 2nd case, the boxes will be merged into one like that being input in case 3. The first dimension will be the agent index will the rest preserves the shape of each agent observation. Thus, we require all the agents' observations shall be of the same shape. 
+
 #### 4. Action
 
-#### 5. Q and reward
+The observation aggregated in section 2 will then be dismantled among its 1st dimension so that each actor is only exposed to its own observation. Thus, the shape of each actor-network input is one dimension fewer than the shape of the aggregated observation space. 
 
-#### 6. Dones
+Their output will be stacked together to meets the action space defined in section 3. 
+
+#### 5. Q, rewards, and `done`s
+
+In order not to mess up the critics, the Q is designed to be of shape `(1, N)`. So the rewards will be aggregated. Yet, the signals representing whether an episode has been completed (a. k. a. `done`s) will not follow the same idea. Here, as long as one of the agents completes the episode, every other agent will be reset. Thus, the does are just of shape (1,). 
+
+#### What if I want some agent being kicked out instead of ceasing the entire episode? 
+
+1. When one agent is kicked out, instead of marking it as "done", make it respond to no more interactions
+2. Give it a negative reward. 
