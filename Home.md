@@ -91,7 +91,7 @@ the ideologies underlying the project. We hope those can be helpful.
 
    我们的代码实现的解析，并且试图证明我们的实现还原了论文中的思想。
 
-1. **[Adapt to Other Environments](#)** 
+1. **[Adapt to Other Environments](https://github.com/wwwCielwww/MADDPG/wiki/Home#1-prerequisite)** 
 
    If you want to set up your own multi-agent environment, this page can
    be your guideline, demonstrating you how to construct and adapt your
@@ -149,3 +149,41 @@ on the `unittest` module.
 
 
 ### Dimension issues
+
+#### 1. Prerequisite
+
+1. For the environments: 
+
+   Observation space can be either a list of gym.Box, each of the element
+   representing one agent's observation space, or a gym.Box, whose **1st**
+   dimension is for the agent number. 
+
+   Say, if each agent's observation is of shape `(O1, O2, O3, ...)`.
+   The overall observation space shall be `(N, O1, O2, O3, ...)` or
+   a list of `(O1, O2, O3, ...)` whose length is `N`. 
+
+   Requirements on the action space shall be the same. 
+
+1. The action space can be discrete. In that case, the environment
+   must present a LIST of gym.Discrete, each element representing
+   one agent. Moreover, a mapper MUST be provided. The mapper shall be
+   of type: `Callable[torch.Tensor] Any`. This maps the corresponding
+   output of each actor-network to what can be accepted by the agent. 
+
+   For example, the `Pong-Duel` action is a list of integer varying among
+   0, 1, and 2. However, the actor-network generates a Tensor of shape `(3,)`
+   for each agent. Therefore, the mapper for this env is: 
+
+   ```py
+   lambda actions: torch.round(actions * 1.5 + 1).flatten().tolist()
+   ```
+
+#### 2. Observation space aggregation
+
+#### 3. Action space aggregation
+
+#### 4. Action
+
+#### 5. Q and reward
+
+#### 6. Dones
